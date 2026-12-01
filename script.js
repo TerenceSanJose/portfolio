@@ -138,6 +138,27 @@
     zoom.textContent = zoomed ? 'Fit to screen' : 'Zoom in';
   });
 
+  // Older links to the original portfolio still open the relevant archive panel.
+  function revealHashTarget() {
+    if (!window.location.hash) return;
+    let id;
+    try { id = decodeURIComponent(window.location.hash.slice(1)); } catch { return; }
+    const target = document.getElementById(id);
+    if (!target) return;
+    let ancestor = target.parentElement;
+    let expandedArchive = false;
+    while (ancestor) {
+      if (ancestor.tagName === 'DETAILS' && !ancestor.open) {
+        ancestor.open = true;
+        expandedArchive = true;
+      }
+      ancestor = ancestor.parentElement;
+    }
+    if (expandedArchive) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+  }
+  window.addEventListener('hashchange', revealHashTarget);
+  revealHashTarget();
+
   if ('IntersectionObserver' in window) {
     const links = [...nav.querySelectorAll('a[href^="#"]')];
     const observer = new IntersectionObserver(entries => {
